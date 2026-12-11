@@ -1,0 +1,30 @@
+name: Sync Qatar Jobs to Cloudflare D1
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'   # Runs automatically every 6 hours
+  workflow_dispatch:        # Adds a "Run workflow" button in GitHub UI
+
+jobs:
+  collect-jobs:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Fetch Qatar vacancies and update D1
+        env:
+          JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_DB_ID: ${{ secrets.CF_DB_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: python fetch_jobs.py
